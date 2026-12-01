@@ -1,6 +1,6 @@
 version: 2
 
-# Раз в неделю — один PR на экосистему; CI на PR ловит поломки до main.
+# Раз в неделю — один PR на экосистему (и один на исправления уязвимостей); CI на PR ловит поломки до main.
 updates:
   - package-ecosystem: gomod
     directory: /backend
@@ -8,6 +8,9 @@ updates:
       interval: weekly
     groups:
       gomod:
+        patterns: ["*"]
+      gomod-security:
+        applies-to: security-updates
         patterns: ["*"]
     ignore:
       # Подтягиваются вместе с k8s.io/*: kube-openapi новее, чем требует
@@ -22,6 +25,9 @@ updates:
     groups:
       bun:
         patterns: ["*"]
+      bun-security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   - package-ecosystem: github-actions
     directory: /
@@ -30,6 +36,9 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+      actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   - package-ecosystem: docker
     directories: [/backend, /frontend]
@@ -37,4 +46,7 @@ updates:
       interval: weekly
     groups:
       docker:
+        patterns: ["*"]
+      docker-security:
+        applies-to: security-updates
         patterns: ["*"]
