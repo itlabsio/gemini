@@ -21,3 +21,25 @@ func TestInitPairingRequiresHTTPS(t *testing.T) {
 		}
 	}
 }
+
+func TestExchangeWithSourceHidesRawBody(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/json/pairing/exchange":
+			writeError(w, http.StatusUnauthorized, "invalid or expired pairing code")
+		default:
+			w.WriteHeader(http.StatusForbidden)
+			_, _ = w.Write([]byte("<html>internal secret page</html>"))
+		}
+	}))
+	defer srv.Close()
+
+	_, err := exchangeWithSource(t.Context(), srv.URL+"/json", pairingExchangeRequest{})
+	if err == nil || err.Error() != "source returned 401: invalid or expired pairing code" {
+		t.Fatalf("json error: got %v", err)
+	}
+	_, err = exchangeWithSource(t.Context(), srv.URL+"/html", pairingExchangeRequest{})
+	if err == nil || err.Error() != "source returned 403" {
+		t.Fatalf("html error: got %v", err)
+	}
+}

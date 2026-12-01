@@ -10,6 +10,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"strconv"
@@ -283,7 +284,18 @@ func exchangeWithSource(ctx context.Context, sourceURL string, body pairingExcha
 	defer resp.Body.Close()
 	data, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<16))
 	if resp.StatusCode != http.StatusOK {
-		return nil, errors.New(strings.TrimSpace(string(data)))
+		// Наружу — только поле error в формате writeError, не сырое тело:
+		// иначе /pairing/init читает ответы произвольных внутренних HTTPS-адресов.
+		var e struct {
+			Error string `json:"error"`
+		}
+		if json.Unmarshal(data, &e) == nil && e.Error != "" {
+			if len(e.Error) > 200 {
+				e.Error = e.Error[:200]
+			}
+			return nil, fmt.Errorf("source returned %d: %s", resp.StatusCode, e.Error)
+		}
+		return nil, fmt.Errorf("source returned %d", resp.StatusCode)
 	}
 	var out pairingExchangeResponse
 	if err := json.Unmarshal(data, &out); err != nil {
