@@ -1,0 +1,40 @@
+version: 2
+
+# Раз в неделю — один PR на экосистему; CI на PR ловит поломки до main.
+updates:
+  - package-ecosystem: gomod
+    directory: /backend
+    schedule:
+      interval: weekly
+    groups:
+      gomod:
+        patterns: ["*"]
+    ignore:
+      # Подтягиваются вместе с k8s.io/*: kube-openapi новее, чем требует
+      # apimachinery, тащит structured-merge-diff/v7 и ломает сборку на k8s 0.37.
+      - dependency-name: k8s.io/kube-openapi
+      - dependency-name: sigs.k8s.io/structured-merge-diff/*
+
+  - package-ecosystem: bun
+    directory: /frontend
+    schedule:
+      interval: weekly
+    groups:
+      bun:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directories: [/backend, /frontend]
+    schedule:
+      interval: weekly
+    groups:
+      docker:
+        patterns: ["*"]
