@@ -165,3 +165,33 @@ func TestSyncDiscoveredSizes(t *testing.T) {
 		t.Fatalf("sync 2: sizes = %v (app должен сохранить прежний размер)", got)
 	}
 }
+
+func TestUpdateSizesOnlyKnown(t *testing.T) {
+	s, ctx := testStore(t)
+
+	inst, err := s.CreateInstance(ctx, InstanceInput{
+		Role: model.InstanceSource, Name: "sizetest", Host: "db.example", Port: 5432,
+		SSLMode: "require", AuthType: model.AuthPlain, PlainUsername: "u", PlainPassword: "p",
+	}, "tester@example.com")
+	if err != nil {
+		t.Fatalf("create instance: %v", err)
+	}
+	t.Cleanup(func() { _ = s.DeleteInstance(ctx, inst.ID) })
+
+	if _, err := s.SyncDiscovered(ctx, inst.ID, []string{"app"}, nil, 0); err != nil {
+		t.Fatalf("seed: %v", err)
+	}
+	if err := s.UpdateSizes(ctx, inst.ID, map[string]int64{"app": 42, "newdb": 7}); err != nil {
+		t.Fatalf("update sizes: %v", err)
+	}
+	dbs, err := s.ListDatabases(ctx, inst.ID)
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+	if len(dbs) != 1 || dbs[0].DBName != "app" {
+		t.Fatalf("новая база не должна появляться, получили %v", dbNames(dbs))
+	}
+	if dbs[0].SizeBytes == nil || *dbs[0].SizeBytes != 42 || dbs[0].SizeUpdatedAt == nil {
+		t.Fatalf("размер app не обновлён: %+v", dbs[0])
+	}
+}

@@ -192,6 +192,7 @@ func runServe() {
 		spawn(op.RunTemplateReconciler) // CronJob-шаблоны + секреты кред (dump/restore)
 		spawn(op.RunRetention)          // сроки хранения аудита и истории прогонов
 		spawn(op.RunDependencyChecks)   // доступность S3 и Vault — в лог
+		spawn(op.RunSizeRefresh)        // размеры баз раз в сутки
 		if cfg.IsTarget() {
 			spawn(op.RunPoller)
 		}

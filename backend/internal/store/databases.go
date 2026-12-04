@@ -271,3 +271,23 @@ func (s *Store) DeleteAbsentDatabase(ctx context.Context, id string) error {
 	}
 	return nil
 }
+
+// UpdateSizes обновляет размеры только уже известных баз инстанса: новых не
+// добавляет и present не трогает — это остаётся за ручным discovery.
+func (s *Store) UpdateSizes(ctx context.Context, instanceID string, sizes map[string]int64) error {
+	if len(sizes) == 0 {
+		return nil
+	}
+	names := make([]string, 0, len(sizes))
+	vals := make([]int64, 0, len(sizes))
+	for n, v := range sizes {
+		names = append(names, n)
+		vals = append(vals, v)
+	}
+	_, err := s.pool.Exec(ctx, `
+		UPDATE databases d SET size_bytes = u.size, size_updated_at = now()
+		FROM unnest($2::text[], $3::bigint[]) AS u(name, size)
+		WHERE d.instance_id = $1 AND d.db_name = u.name`,
+		instanceID, names, vals)
+	return err
+}
