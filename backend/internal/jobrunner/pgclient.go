@@ -17,7 +17,7 @@ import (
 
 // Клиентские утилиты PostgreSQL в образе разложены по мажорам:
 // /usr/libexec/postgresql<N>/{pg_dump,pg_restore,psql}. Набор мажоров — в
-// backend/Dockerfile (postgresql<N>-client), сейчас 16/17/18.
+// backend/Dockerfile (postgresql<N>-client, alpine 3.24), сейчас 16/17/18.
 //
 // Зачем несколько мажоров: архив `pg_dump -Fc` несёт формат своей мажорной
 // версии и список GUC, которые pg_restore выставляет на целевом сервере.

@@ -23,8 +23,10 @@ RUN --mount=type=cache,target=/go/pkg/mod \
 # версии и список GUC, которые pg_restore выставляет на целевом сервере. Дамп
 # снимаем pg_dump'ом мажора источника, restore — pg_restore'ом мажора архива
 # (см. backend/internal/jobrunner/pgclient.go). Набор мажоров держать синхронно
-# с alpine (сейчас доступны 16/17/18).
-FROM alpine:3 AS final
+# с alpine. Минор закреплён: в 3.25 postgresql16-client уже нет, а без него
+# дамп сервера PG16 снимался бы pg_dump 17 и не восстанавливался бы в PG16.
+# Поднимать минор — только вместе с решением, как жить без старшего из мажоров.
+FROM alpine:3.24 AS final
 # Внешние CA в системный trust store — с пиннингом хэша: подмена файла в бакете
 # не должна давать доверенный корень. Обновили CA у провайдера — пересчитать sha256.
 ADD --checksum=sha256:6d148f85b5213445b23ad22ff45e47e1aa2be968f183f9bd6ff39de54d47a8ef "https://storage.yandexcloud.net/cloud-certs/CA.pem" /usr/local/share/ca-certificates/YandexCA.crt
