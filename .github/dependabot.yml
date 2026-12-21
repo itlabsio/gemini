@@ -12,11 +12,6 @@ updates:
       gomod-security:
         applies-to: security-updates
         patterns: ["*"]
-    ignore:
-      # Подтягиваются вместе с k8s.io/*: kube-openapi новее, чем требует
-      # apimachinery, тащит structured-merge-diff/v7 и ломает сборку на k8s 0.37.
-      - dependency-name: k8s.io/kube-openapi
-      - dependency-name: sigs.k8s.io/structured-merge-diff/*
 
   - package-ecosystem: bun
     directory: /frontend
