@@ -45,3 +45,8 @@ updates:
       docker-security:
         applies-to: security-updates
         patterns: ["*"]
+    ignore:
+      # backend/Dockerfile ставит postgresql16-client, которого нет в
+      # alpine 3.25+: держим 3.24, патчи 3.24.x приходят как обычно.
+      - dependency-name: alpine
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
